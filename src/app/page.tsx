@@ -1,65 +1,102 @@
-import Image from "next/image";
+// src/app/page.tsx
+"use client";
+
+import { useState, useCallback } from "react";
+import { MindMap } from "@/components/mind-map";
+import { DetailPanel } from "@/components/detail-panel";
+import type { EntityDetail } from "@/lib/types";
+
+const CATEGORY_COLORS: Record<string, string> = {
+  Startups: "#3b82f6",
+  "VCs / Investment": "#8b5cf6",
+  Accelerators: "#f59e0b",
+  Government: "#ef4444",
+  Academia: "#10b981",
+  NGOs: "#ec4899",
+};
 
 export default function Home() {
+  const [selectedEntity, setSelectedEntity] = useState<EntityDetail | null>(
+    null
+  );
+  const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
+
+  const handleNodeClick = useCallback(
+    async (nodeType: string, entityId?: number, personName?: string) => {
+      if (!entityId) return;
+      const res = await fetch(`/api/entities/${entityId}`);
+      if (!res.ok) return;
+      const entity: EntityDetail = await res.json();
+      setSelectedEntity(entity);
+      setSelectedPerson(nodeType === "person" ? (personName ?? null) : null);
+    },
+    []
+  );
+
+  const handleClose = useCallback(() => {
+    setSelectedEntity(null);
+    setSelectedPerson(null);
+  }, []);
+
+  const handleSelectEntity = useCallback(async (entityId: number) => {
+    const res = await fetch(`/api/entities/${entityId}`);
+    if (!res.ok) return;
+    const entity: EntityDetail = await res.json();
+    setSelectedEntity(entity);
+    setSelectedPerson(null);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="flex h-screen">
+      {/* Map area */}
+      <div className="flex-1 relative min-w-0">
+        {/* Header overlay */}
+        <div
+          className="absolute top-0 left-0 right-0 p-5 z-10 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(15,17,23,0.95) 0%, transparent 100%)",
+          }}
+        >
+          <h1 className="text-lg font-semibold text-white">
+            Armenia Innovation Ecosystem
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-sm text-[#888] mt-1">
+            Click any node to view details. Scroll to zoom. Drag to pan.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <MindMap onNodeClick={handleNodeClick} />
+
+        {/* Legend */}
+        <div className="absolute bottom-5 left-5 bg-[#161822]/90 border border-[#252838] rounded-lg p-3 z-10">
+          <h4 className="text-[11px] uppercase tracking-wider text-[#666] mb-2">
+            Categories
+          </h4>
+          <div className="space-y-1">
+            {Object.entries(CATEGORY_COLORS).map(([name, color]) => (
+              <div
+                key={name}
+                className="flex items-center gap-2 text-xs text-[#aaa]"
+              >
+                <div
+                  className="w-2.5 h-2.5 rounded-full"
+                  style={{ backgroundColor: color }}
+                />
+                {name}
+              </div>
+            ))}
+          </div>
         </div>
-      </main>
+      </div>
+
+      {/* Detail panel */}
+      <DetailPanel
+        entity={selectedEntity}
+        personName={selectedPerson}
+        onClose={handleClose}
+        onSelectEntity={handleSelectEntity}
+      />
     </div>
   );
 }
