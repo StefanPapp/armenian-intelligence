@@ -1,0 +1,41 @@
+export interface EntityRow {
+  id: number;
+  name: string;
+  category: string;
+  role: string | null;
+  relevance: string | null;
+  tags: string | null;
+  tracking: string | null;
+  website: string | null;
+  notes: string | null;
+  last_verified: string | null;
+}
+
+export interface PersonRow {
+  id: number;
+  entity_id: number;
+  name: string;
+}
+
+export interface EntityDetail {
+  id: number;
+  name: string;
+  category: string;
+  role: string | null;
+  relevance: string | null;
+  tags: string[];
+  tracking: string | null;
+  website: string | null;
+  notes: string | null;
+  lastVerified: string | null;
+  affiliatedPeople: { id: number; name: string }[];
+}
+
+export interface TreeNode {
+  name: string;
+  category?: string;
+  entityId?: number;
+  personId?: number;
+  nodeType: "root" | "category" | "entity" | "person";
+  children?: TreeNode[];
+}
