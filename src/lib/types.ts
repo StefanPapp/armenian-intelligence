@@ -39,3 +39,14 @@ export interface TreeNode {
   nodeType: "root" | "category" | "entity" | "person";
   children?: TreeNode[];
 }
+
+export interface NewEntityInput {
+  name: string;
+  category: string;
+  role?: string;
+  relevance?: "High" | "Medium" | "Low";
+  tags?: string[];
+  website?: string;
+  notes?: string;
+  affiliatedPeople?: string[];
+}
