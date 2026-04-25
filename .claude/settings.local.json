@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Users/stefanpapp/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh *)",
+      "mcp__plugin_context7_context7__resolve-library-id",
+      "mcp__plugin_context7_context7__query-docs",
+      "Bash(bun --version)",
+      "Bash(bunx create-next-app@latest --version)",
+      "Read(//private/tmp/**)",
+      "Bash(bunx create-next-app@latest armenian-intelligence-scaffold --typescript --tailwind --eslint --app --src-dir --import-alias '@/*' --no-turbopack --yes)",
+      "Bash(bun add *)",
+      "Bash(bun pm *)",
+      "Bash(bun install *)",
+      "Bash(bun run *)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
