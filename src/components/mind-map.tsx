@@ -78,9 +78,10 @@ interface MindMapProps {
     entityId?: number,
     personName?: string
   ) => void;
+  refreshKey?: number;
 }
 
-export function MindMap({ onNodeClick }: MindMapProps) {
+export function MindMap({ onNodeClick, refreshKey }: MindMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [data, setData] = useState<TreeNode | null>(null);
 
@@ -88,7 +89,7 @@ export function MindMap({ onNodeClick }: MindMapProps) {
     fetch("/api/entities")
       .then((res) => res.json())
       .then(setData);
-  }, []);
+  }, [refreshKey]);
 
   useEffect(() => {
     if (!data || !svgRef.current) return;

@@ -4,6 +4,7 @@
 import { useState, useCallback } from "react";
 import { MindMap } from "@/components/mind-map";
 import { DetailPanel } from "@/components/detail-panel";
+import { ChatPopover } from "@/components/chat-popover";
 import type { EntityDetail } from "@/lib/types";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -20,6 +21,7 @@ export default function Home() {
     null
   );
   const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const handleNodeClick = useCallback(
     async (nodeType: string, entityId?: number, personName?: string) => {
@@ -46,6 +48,10 @@ export default function Home() {
     setSelectedPerson(null);
   }, []);
 
+  const handleEntityAdded = useCallback(() => {
+    setRefreshKey((k) => k + 1);
+  }, []);
+
   return (
     <div className="flex h-screen">
       {/* Map area */}
@@ -66,7 +72,7 @@ export default function Home() {
           </p>
         </div>
 
-        <MindMap onNodeClick={handleNodeClick} />
+        <MindMap onNodeClick={handleNodeClick} refreshKey={refreshKey} />
 
         {/* Legend */}
         <div className="absolute bottom-5 left-5 bg-[#161822]/90 border border-[#252838] rounded-lg p-3 z-10">
@@ -97,6 +103,9 @@ export default function Home() {
         onClose={handleClose}
         onSelectEntity={handleSelectEntity}
       />
+
+      {/* Chat */}
+      <ChatPopover onEntityAdded={handleEntityAdded} />
     </div>
   );
 }
