@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   seedDatabase(db);
 
   const result = streamText({
-    model: anthropic("claude-sonnet-4.5"),
+    model: anthropic("claude-sonnet-4-20250514"),
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
     tools: {

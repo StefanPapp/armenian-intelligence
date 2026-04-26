@@ -58,7 +58,7 @@ function isCollapsed(d: AugNode): boolean {
 function toggleCollapse(d: AugNode): void {
   if (d.children) {
     d._children = d.children as AugNode[];
-    d.children = null;
+    (d as any).children = null;
   } else if (d._children) {
     d.children = d._children;
     d._children = undefined;
