@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { EntityDetail } from "@/lib/types";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -37,6 +38,9 @@ export function DetailPanel({
 
   const isPersonView = personName !== null;
   const color = CATEGORY_COLORS[entity.category] ?? "#666";
+  const selectedPerson = isPersonView
+    ? entity.affiliatedPeople.find((p) => p.name === personName)
+    : null;
 
   return (
     <div className="w-[380px] shrink-0 bg-[#161822] border-l border-[#252838] flex flex-col overflow-y-auto">
@@ -74,10 +78,10 @@ export function DetailPanel({
 
       {/* Body */}
       <div className="p-5 space-y-5">
-        {isPersonView ? (
-          <p className="text-sm text-[#666]">
-            Person details will be available in a future version.
-          </p>
+        {isPersonView && selectedPerson ? (
+          <PersonDetailView person={selectedPerson} color={color} />
+        ) : isPersonView ? (
+          <p className="text-sm text-[#666]">Person not found.</p>
         ) : (
           <>
             {entity.role && <Field label="Role" value={entity.role} />}
@@ -175,20 +179,13 @@ export function DetailPanel({
                 <div className="text-[11px] uppercase tracking-wider text-[#666] mb-1.5">
                   Affiliated People
                 </div>
-                <ul className="space-y-1">
+                <ul className="space-y-2">
                   {entity.affiliatedPeople.map((person) => (
-                    <li
+                    <PersonCard
                       key={person.id}
-                      className="flex items-center gap-2 p-2 rounded-lg bg-[#1e2235] text-sm text-[#ccc]"
-                    >
-                      <div
-                        className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white shrink-0"
-                        style={{ backgroundColor: color }}
-                      >
-                        {getInitials(person.name)}
-                      </div>
-                      {person.name}
-                    </li>
+                      person={person}
+                      color={color}
+                    />
                   ))}
                 </ul>
               </div>
@@ -196,6 +193,200 @@ export function DetailPanel({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function PersonCard({
+  person,
+  color,
+}: {
+  person: EntityDetail["affiliatedPeople"][number];
+  color: string;
+}) {
+  const [lookupState, setLookupState] = useState<
+    "idle" | "loading" | "done" | "error"
+  >("idle");
+  const [localPerson, setLocalPerson] = useState(person);
+
+  const handleLookup = async () => {
+    setLookupState("loading");
+    try {
+      const res = await fetch(`/api/people/${person.id}/lookup`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error ?? "Lookup failed");
+      }
+      const data = await res.json();
+      setLocalPerson({
+        ...localPerson,
+        title: data.title,
+        bio: data.bio,
+        linkedinUrl: data.linkedinUrl,
+      });
+      setLookupState("done");
+    } catch {
+      setLookupState("error");
+    }
+  };
+
+  const hasDetails = localPerson.title || localPerson.bio || localPerson.linkedinUrl;
+
+  return (
+    <li className="p-3 rounded-lg bg-[#1e2235]">
+      <div className="flex items-center gap-2">
+        <div
+          className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white shrink-0"
+          style={{ backgroundColor: color }}
+        >
+          {getInitials(localPerson.name)}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-sm text-[#ccc]">{localPerson.name}</div>
+          {localPerson.title && (
+            <div className="text-xs text-[#888] truncate">
+              {localPerson.title}
+            </div>
+          )}
+        </div>
+        {!hasDetails && (
+          <button
+            onClick={handleLookup}
+            disabled={lookupState === "loading"}
+            className="shrink-0 px-2 py-1 text-[10px] rounded bg-[#252838] text-[#3b82f6] hover:bg-[#3b82f6] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
+          >
+            {lookupState === "loading" ? "..." : "Lookup"}
+          </button>
+        )}
+      </div>
+
+      {localPerson.bio && (
+        <p className="mt-2 text-xs text-[#888] leading-relaxed">
+          {localPerson.bio}
+        </p>
+      )}
+
+      {localPerson.linkedinUrl && (
+        <a
+          href={localPerson.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex items-center gap-1 text-xs text-[#3b82f6] hover:underline"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+          </svg>
+          LinkedIn
+        </a>
+      )}
+
+      {lookupState === "error" && (
+        <p className="mt-2 text-xs text-[#ef4444]">
+          Lookup failed. Check API keys.
+        </p>
+      )}
+    </li>
+  );
+}
+
+function PersonDetailView({
+  person,
+  color,
+}: {
+  person: EntityDetail["affiliatedPeople"][number];
+  color: string;
+}) {
+  const [lookupState, setLookupState] = useState<
+    "idle" | "loading" | "done" | "error"
+  >("idle");
+  const [localPerson, setLocalPerson] = useState(person);
+
+  const handleLookup = async () => {
+    setLookupState("loading");
+    try {
+      const res = await fetch(`/api/people/${person.id}/lookup`, {
+        method: "POST",
+      });
+      if (!res.ok) throw new Error("Lookup failed");
+      const data = await res.json();
+      setLocalPerson({
+        ...localPerson,
+        title: data.title,
+        bio: data.bio,
+        linkedinUrl: data.linkedinUrl,
+      });
+      setLookupState("done");
+    } catch {
+      setLookupState("error");
+    }
+  };
+
+  const hasDetails = localPerson.title || localPerson.bio || localPerson.linkedinUrl;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <div
+          className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-semibold text-white shrink-0"
+          style={{ backgroundColor: color }}
+        >
+          {getInitials(localPerson.name)}
+        </div>
+        <div>
+          <div className="text-base text-white font-medium">
+            {localPerson.name}
+          </div>
+          {localPerson.title && (
+            <div className="text-sm text-[#888]">{localPerson.title}</div>
+          )}
+        </div>
+      </div>
+
+      {localPerson.bio && (
+        <Field label="Bio" value={localPerson.bio} />
+      )}
+
+      {localPerson.linkedinUrl && (
+        <div>
+          <div className="text-[11px] uppercase tracking-wider text-[#666] mb-1.5">
+            LinkedIn
+          </div>
+          <a
+            href={localPerson.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-[#3b82f6] hover:underline break-all"
+          >
+            {localPerson.linkedinUrl}
+          </a>
+        </div>
+      )}
+
+      {!hasDetails && (
+        <div className="pt-2">
+          <button
+            onClick={handleLookup}
+            disabled={lookupState === "loading"}
+            className="w-full px-4 py-2 text-sm rounded-lg bg-[#252838] text-[#3b82f6] hover:bg-[#3b82f6] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
+          >
+            {lookupState === "loading"
+              ? "Searching the web..."
+              : "Lookup on the web"}
+          </button>
+          {lookupState === "error" && (
+            <p className="mt-2 text-xs text-[#ef4444] text-center">
+              Lookup failed. Check FIRECRAWL_API_KEY and ANTHROPIC_API_KEY.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -83,8 +83,16 @@ export function getEntityById(
   if (!row) return null;
 
   const people = db
-    .prepare("SELECT id, name FROM affiliated_people WHERE entity_id = ?")
-    .all(id) as { id: number; name: string }[];
+    .prepare(
+      "SELECT id, name, title, bio, linkedin_url FROM affiliated_people WHERE entity_id = ?"
+    )
+    .all(id) as {
+    id: number;
+    name: string;
+    title: string | null;
+    bio: string | null;
+    linkedin_url: string | null;
+  }[];
 
   return {
     id: row.id,
@@ -97,6 +105,12 @@ export function getEntityById(
     website: row.website,
     notes: row.notes,
     lastVerified: row.last_verified,
-    affiliatedPeople: people,
+    affiliatedPeople: people.map((p) => ({
+      id: p.id,
+      name: p.name,
+      title: p.title,
+      bio: p.bio,
+      linkedinUrl: p.linkedin_url,
+    })),
   };
 }

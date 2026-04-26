@@ -15,6 +15,9 @@ export interface PersonRow {
   id: number;
   entity_id: number;
   name: string;
+  title: string | null;
+  bio: string | null;
+  linkedin_url: string | null;
 }
 
 export interface EntityDetail {
@@ -28,7 +31,13 @@ export interface EntityDetail {
   website: string | null;
   notes: string | null;
   lastVerified: string | null;
-  affiliatedPeople: { id: number; name: string }[];
+  affiliatedPeople: {
+    id: number;
+    name: string;
+    title: string | null;
+    bio: string | null;
+    linkedinUrl: string | null;
+  }[];
 }
 
 export interface TreeNode {
