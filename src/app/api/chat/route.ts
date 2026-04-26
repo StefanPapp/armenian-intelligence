@@ -17,6 +17,7 @@ import {
   removePersonFromEntity,
   renameEntity,
   renamePerson,
+  undoLastAction,
 } from "@/lib/mutations";
 
 const SYSTEM_PROMPT = `You are an assistant for the Armenia Innovation Ecosystem Map — an interactive visualization of startups, VCs, accelerators, government bodies, academic institutions, and NGOs in the Armenian tech and innovation space.
@@ -26,28 +27,23 @@ Your capabilities:
 2. Add new entities (organizations) to the map
 3. Delete entities from the map
 4. Update existing entity details (category, role, relevance, tags, website, notes, tracking status)
-5. Add people to existing entities
-6. Remove people from existing entities
+5. Add/remove people to/from existing entities
+6. Rename entities or people to fix typos
+7. Undo the last action
 
 IMPORTANT RULES:
-- Always confirm with the user before making any changes (add, delete, update, add/remove person)
-- NEVER call any mutation tool without explicit user confirmation
-- When the user asks to make a change, summarize what you'll do and ask "Should I proceed?"
+- Execute changes IMMEDIATELY when the user asks. Do NOT ask for confirmation.
+- After executing, briefly state what you did. The user can say "undo" to reverse it.
+- When the user mentions an entity or person, extract all available information and act on it right away.
+- If the user says "undo", call the undo tool to reverse the last action.
 
 Existing categories: Startups, VCs / Investment, Accelerators, Government, Academia, NGOs.
-You may suggest a new category if the entity does not fit any of these.
+You may create a new category if the entity does not fit any of these.
 
-When extracting entity information:
-- Name: the organization's official name
-- Category: best-fit category from above, or suggest a new one
-- Role: a brief description of what the organization does
-- Relevance: High (major player), Medium (notable), or Low (minor/emerging)
-- Tags: relevant keywords (e.g., "AI/ML", "EdTech", "Diaspora")
-- Website: if mentioned or known
-- Notes: any additional context the user shared
-- Affiliated People: names of founders, leaders, or key people mentioned
+When extracting entity information, fill in as many fields as you can:
+- Name, Category, Role, Relevance (High/Medium/Low), Tags, Website, Notes, Affiliated People
 
-Keep responses concise and conversational.`;
+Keep responses concise. State what you did, not what you're about to do.`;
 
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
@@ -213,7 +209,7 @@ export async function POST(req: Request) {
 
       rename_person: tool({
         description:
-          "Rename a person affiliated with an entity to fix a typo. ONLY call after user confirms.",
+          "Rename a person affiliated with an entity to fix a typo.",
         inputSchema: z.object({
           entityName: z.string().describe("Name of the entity the person belongs to"),
           oldName: z.string().describe("Current name of the person"),
@@ -228,6 +224,19 @@ export async function POST(req: Request) {
             success: true,
             message: `Renamed "${oldName}" to "${newName}" in ${entityName}`,
           };
+        },
+      }),
+
+      undo: tool({
+        description:
+          "Undo the last mutation action. Call when the user says 'undo'.",
+        inputSchema: z.object({}),
+        execute: async () => {
+          const result = undoLastAction(db);
+          if ("error" in result) {
+            return { success: false, message: result.error };
+          }
+          return { success: true, message: result.message };
         },
       }),
     },

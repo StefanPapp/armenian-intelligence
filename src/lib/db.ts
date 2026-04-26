@@ -38,6 +38,14 @@ function initSchema(db: Database.Database): void {
     );
   `);
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS undo_log (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      action_type TEXT NOT NULL,
+      payload TEXT NOT NULL
+    );
+  `);
+
   // Migrate existing databases that lack the new columns
   const cols = db
     .prepare("PRAGMA table_info(affiliated_people)")

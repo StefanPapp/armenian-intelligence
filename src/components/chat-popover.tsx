@@ -37,6 +37,7 @@ export function ChatPopover({ onEntityAdded }: ChatPopoverProps) {
     "tool-remove_person",
     "tool-rename_entity",
     "tool-rename_person",
+    "tool-undo",
   ];
 
   useEffect(() => {
