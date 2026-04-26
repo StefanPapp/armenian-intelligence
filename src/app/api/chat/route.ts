@@ -7,6 +7,7 @@ import {
   stepCountIs,
 } from "ai";
 import { z } from "zod";
+import FirecrawlApp from "@mendable/firecrawl-js";
 import { getDb } from "@/lib/db";
 import { seedDatabase } from "@/lib/seed";
 import {
@@ -24,18 +25,21 @@ const SYSTEM_PROMPT = `You are an assistant for the Armenia Innovation Ecosystem
 
 Your capabilities:
 1. Help users explore and understand the ecosystem
-2. Add new entities (organizations) to the map
-3. Delete entities from the map
-4. Update existing entity details (category, role, relevance, tags, website, notes, tracking status)
-5. Add/remove people to/from existing entities
-6. Rename entities or people to fix typos
-7. Undo the last action
+2. Search the web for information about organizations, people, and the Armenian tech ecosystem
+3. Add new entities (organizations) to the map
+4. Delete entities from the map
+5. Update existing entity details (category, role, relevance, tags, website, notes, tracking status)
+6. Add/remove people to/from existing entities
+7. Rename entities or people to fix typos
+8. Undo the last action
 
 IMPORTANT RULES:
 - Execute changes IMMEDIATELY when the user asks. Do NOT ask for confirmation.
 - After executing, briefly state what you did. The user can say "undo" to reverse it.
 - When the user mentions an entity or person, extract all available information and act on it right away.
 - If the user says "undo", call the undo tool to reverse the last action.
+- When you need more information about an organization or person (e.g. team members, leadership, website), use the web_search tool to look it up. Do NOT say you can't browse the internet — you CAN search the web.
+- After searching, use the results to add people, update entities, etc. without asking.
 
 Existing categories: Startups, VCs / Investment, Accelerators, Government, Academia, NGOs.
 You may create a new category if the entity does not fit any of these.
@@ -239,8 +243,49 @@ export async function POST(req: Request) {
           return { success: true, message: result.message };
         },
       }),
+
+      web_search: tool({
+        description:
+          "Search the web for information about organizations, people, the Armenian tech ecosystem, or anything else. Use this whenever you need to look up facts, find team members, discover websites, or research entities.",
+        inputSchema: z.object({
+          query: z
+            .string()
+            .describe(
+              "Search query, e.g. 'FAST Foundation Armenia team members' or 'Krisp AI founders LinkedIn'"
+            ),
+        }),
+        execute: async ({ query }) => {
+          const firecrawlKey = process.env.FIRECRAWL_API_KEY;
+          if (!firecrawlKey) {
+            return {
+              success: false,
+              message: "FIRECRAWL_API_KEY not configured",
+            };
+          }
+
+          const firecrawl = new FirecrawlApp({ apiKey: firecrawlKey });
+          const searchResult = await firecrawl.search(query, { limit: 5 });
+          const raw = searchResult as any;
+          const results: any[] =
+            raw.web ?? raw.data ?? (Array.isArray(raw) ? raw : []);
+
+          if (results.length === 0) {
+            return { success: false, message: "No results found" };
+          }
+
+          return {
+            success: true,
+            results: results.map((r: any) => ({
+              title: r.title ?? "",
+              url: r.url ?? "",
+              description: r.description ?? "",
+              content: (r.markdown ?? "").slice(0, 500),
+            })),
+          };
+        },
+      }),
     },
-    stopWhen: stepCountIs(3),
+    stopWhen: stepCountIs(5),
   });
 
   return result.toUIMessageStreamResponse();
