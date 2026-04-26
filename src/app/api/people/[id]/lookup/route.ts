@@ -55,9 +55,9 @@ export async function POST(
   // Search for the person
   const query = `${person.name} ${person.entity_name} Armenia LinkedIn`;
   const searchResult = await firecrawl.search(query, { limit: 5 });
-  const results = (searchResult as any).data ?? searchResult;
-
-  const resultArray = Array.isArray(results) ? results : [];
+  // Firecrawl returns { web: [...] }
+  const raw = searchResult as any;
+  const resultArray: any[] = raw.web ?? raw.data ?? (Array.isArray(raw) ? raw : []);
   if (resultArray.length === 0) {
     return NextResponse.json(
       { error: "No search results found" },

@@ -79,7 +79,7 @@ export function DetailPanel({
       {/* Body */}
       <div className="p-5 space-y-5">
         {isPersonView && selectedPerson ? (
-          <PersonDetailView person={selectedPerson} color={color} />
+          <PersonDetailView key={`${selectedPerson.id}-${selectedPerson.title ?? ""}-${selectedPerson.linkedinUrl ?? ""}`} person={selectedPerson} color={color} />
         ) : isPersonView ? (
           <p className="text-sm text-[#666]">Person not found.</p>
         ) : (
@@ -182,7 +182,7 @@ export function DetailPanel({
                 <ul className="space-y-2">
                   {entity.affiliatedPeople.map((person) => (
                     <PersonCard
-                      key={person.id}
+                      key={`${person.id}-${person.title ?? ""}-${person.linkedinUrl ?? ""}`}
                       person={person}
                       color={color}
                     />
