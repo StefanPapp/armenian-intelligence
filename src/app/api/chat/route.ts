@@ -15,6 +15,8 @@ import {
   updateEntity,
   addPersonToEntity,
   removePersonFromEntity,
+  renameEntity,
+  renamePerson,
 } from "@/lib/mutations";
 
 const SYSTEM_PROMPT = `You are an assistant for the Armenia Innovation Ecosystem Map — an interactive visualization of startups, VCs, accelerators, government bodies, academic institutions, and NGOs in the Armenian tech and innovation space.
@@ -186,6 +188,45 @@ export async function POST(req: Request) {
           return {
             success: true,
             message: `Removed ${personName} from ${entityName}`,
+          };
+        },
+      }),
+
+      rename_entity: tool({
+        description:
+          "Rename an entity to fix a typo or update its name. ONLY call after user confirms.",
+        inputSchema: z.object({
+          oldName: z.string().describe("Current name of the entity"),
+          newName: z.string().describe("Corrected/new name"),
+        }),
+        execute: async ({ oldName, newName }) => {
+          const result = renameEntity(db, oldName, newName);
+          if ("error" in result) {
+            return { success: false, message: result.error };
+          }
+          return {
+            success: true,
+            message: `Renamed "${oldName}" to "${newName}"`,
+          };
+        },
+      }),
+
+      rename_person: tool({
+        description:
+          "Rename a person affiliated with an entity to fix a typo. ONLY call after user confirms.",
+        inputSchema: z.object({
+          entityName: z.string().describe("Name of the entity the person belongs to"),
+          oldName: z.string().describe("Current name of the person"),
+          newName: z.string().describe("Corrected/new name"),
+        }),
+        execute: async ({ entityName, oldName, newName }) => {
+          const result = renamePerson(db, entityName, oldName, newName);
+          if ("error" in result) {
+            return { success: false, message: result.error };
+          }
+          return {
+            success: true,
+            message: `Renamed "${oldName}" to "${newName}" in ${entityName}`,
           };
         },
       }),

@@ -170,6 +170,65 @@ export function addPersonToEntity(
   return { personId: Number(info.lastInsertRowid) };
 }
 
+export function renameEntity(
+  db: Database.Database,
+  oldName: string,
+  newName: string
+): { success: true } | { error: string } {
+  const entity = db
+    .prepare("SELECT id FROM entities WHERE name = ?")
+    .get(oldName) as { id: number } | undefined;
+
+  if (!entity) {
+    return { error: `Entity "${oldName}" not found` };
+  }
+
+  const conflict = db
+    .prepare("SELECT id FROM entities WHERE name = ?")
+    .get(newName);
+
+  if (conflict) {
+    return { error: `Entity "${newName}" already exists` };
+  }
+
+  db.prepare("UPDATE entities SET name = ? WHERE id = ?").run(
+    newName,
+    entity.id
+  );
+  return { success: true };
+}
+
+export function renamePerson(
+  db: Database.Database,
+  entityName: string,
+  oldPersonName: string,
+  newPersonName: string
+): { success: true } | { error: string } {
+  const entity = db
+    .prepare("SELECT id FROM entities WHERE name = ?")
+    .get(entityName) as { id: number } | undefined;
+
+  if (!entity) {
+    return { error: `Entity "${entityName}" not found` };
+  }
+
+  const person = db
+    .prepare(
+      "SELECT id FROM affiliated_people WHERE entity_id = ? AND name = ?"
+    )
+    .get(entity.id, oldPersonName) as { id: number } | undefined;
+
+  if (!person) {
+    return { error: `"${oldPersonName}" not found in "${entityName}"` };
+  }
+
+  db.prepare("UPDATE affiliated_people SET name = ? WHERE id = ?").run(
+    newPersonName,
+    person.id
+  );
+  return { success: true };
+}
+
 export function removePersonFromEntity(
   db: Database.Database,
   entityName: string,
