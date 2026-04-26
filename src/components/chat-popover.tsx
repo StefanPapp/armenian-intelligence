@@ -33,11 +33,13 @@ export function ChatPopover({ onEntityAdded }: ChatPopoverProps) {
     let count = 0;
     for (const msg of messages) {
       for (const part of msg.parts) {
-        if (
-          part.type === "tool-add_entity" &&
-          (part as any).result?.success
-        ) {
-          count++;
+        if (part.type === "tool-add_entity") {
+          const p = part as any;
+          // Check result in any property the SDK might use
+          const result = p.result ?? p.output ?? p.data;
+          if (result?.success) {
+            count++;
+          }
         }
       }
     }
@@ -123,7 +125,8 @@ export function ChatPopover({ onEntityAdded }: ChatPopoverProps) {
                       );
                     }
                     if (part.type === "tool-add_entity") {
-                      const result = (part as any).result;
+                      const p = part as any;
+                      const result = p.result ?? p.output ?? p.data;
                       if (!result) return null;
                       return (
                         <div
@@ -137,6 +140,10 @@ export function ChatPopover({ onEntityAdded }: ChatPopoverProps) {
                           {result.success ? "\u2713" : "\u2717"} {result.message}
                         </div>
                       );
+                    }
+                    // Log unknown part types for debugging
+                    if (part.type !== "text" && part.type !== "tool-add_entity") {
+                      console.log("[chat] unknown part type:", part.type, part);
                     }
                     return null;
                   })}
