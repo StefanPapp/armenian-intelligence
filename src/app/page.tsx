@@ -5,6 +5,7 @@ import { useState, useCallback } from "react";
 import { MindMap } from "@/components/mind-map";
 import { DetailPanel } from "@/components/detail-panel";
 import { ChatPopover } from "@/components/chat-popover";
+import { FaqModal } from "@/components/faq-modal";
 import type { EntityDetail } from "@/lib/types";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -73,6 +74,7 @@ export default function Home() {
         </div>
 
         <MindMap onNodeClick={handleNodeClick} refreshKey={refreshKey} />
+        <FaqModal />
 
         {/* Legend */}
         <div className="absolute bottom-5 left-5 bg-[#161822]/90 border border-[#252838] rounded-lg p-3 z-10">
