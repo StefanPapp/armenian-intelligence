@@ -9,24 +9,33 @@ import {
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { seedDatabase } from "@/lib/seed";
-import { insertEntity } from "@/lib/mutations";
+import {
+  insertEntity,
+  deleteEntity,
+  updateEntity,
+  addPersonToEntity,
+  removePersonFromEntity,
+} from "@/lib/mutations";
 
 const SYSTEM_PROMPT = `You are an assistant for the Armenia Innovation Ecosystem Map — an interactive visualization of startups, VCs, accelerators, government bodies, academic institutions, and NGOs in the Armenian tech and innovation space.
 
-Your role:
+Your capabilities:
 1. Help users explore and understand the ecosystem
-2. When users mention organizations, people, or entities related to the Armenian innovation ecosystem, extract structured information
+2. Add new entities (organizations) to the map
+3. Delete entities from the map
+4. Update existing entity details (category, role, relevance, tags, website, notes, tracking status)
+5. Add people to existing entities
+6. Remove people from existing entities
 
-When you detect a potential entity to add:
-- Summarize what you found: name, category, role, affiliated people, and any other details
-- Ask the user to confirm before adding
-- ONLY call the add_entity tool after the user explicitly confirms (e.g., "yes", "add it", "looks good")
-- NEVER call add_entity without user confirmation
+IMPORTANT RULES:
+- Always confirm with the user before making any changes (add, delete, update, add/remove person)
+- NEVER call any mutation tool without explicit user confirmation
+- When the user asks to make a change, summarize what you'll do and ask "Should I proceed?"
 
 Existing categories: Startups, VCs / Investment, Accelerators, Government, Academia, NGOs.
 You may suggest a new category if the entity does not fit any of these.
 
-When extracting:
+When extracting entity information:
 - Name: the organization's official name
 - Category: best-fit category from above, or suggest a new one
 - Role: a brief description of what the organization does
@@ -51,38 +60,23 @@ export async function POST(req: Request) {
     tools: {
       add_entity: tool({
         description:
-          "Add a new entity to the Armenia Innovation Ecosystem database. ONLY call this after the user explicitly confirms they want to add the entity.",
+          "Add a new entity to the ecosystem database. ONLY call after user confirms.",
         inputSchema: z.object({
           name: z.string().describe("The entity's official name"),
-          category: z
-            .string()
-            .describe(
-              "Category: Startups, VCs / Investment, Accelerators, Government, Academia, NGOs, or a new category"
-            ),
-          role: z
-            .string()
-            .optional()
-            .describe("Brief description of what the entity does"),
+          category: z.string().describe("Category name"),
+          role: z.string().optional().describe("What the entity does"),
           relevance: z
             .enum(["High", "Medium", "Low"])
             .optional()
-            .default("Medium")
-            .describe("High = major player, Medium = notable, Low = emerging"),
-          tags: z
-            .array(z.string())
-            .optional()
-            .default([])
-            .describe("Relevant keywords"),
-          website: z.string().optional().describe("Website URL if known"),
-          notes: z
-            .string()
-            .optional()
-            .describe("Additional context from conversation"),
+            .default("Medium"),
+          tags: z.array(z.string()).optional().default([]),
+          website: z.string().optional(),
+          notes: z.string().optional(),
           affiliatedPeople: z
             .array(z.string())
             .optional()
             .default([])
-            .describe("Names of founders, leaders, or key people"),
+            .describe("Names of key people"),
         }),
         execute: async (data) => {
           const result = insertEntity(db, {
@@ -95,15 +89,103 @@ export async function POST(req: Request) {
             notes: data.notes,
             affiliatedPeople: data.affiliatedPeople,
           });
-
           if ("error" in result) {
             return { success: false, message: result.error };
           }
-
           return {
             success: true,
             message: `Added ${data.name} to ${data.category}`,
             entityId: result.entityId,
+          };
+        },
+      }),
+
+      delete_entity: tool({
+        description:
+          "Delete an entity from the ecosystem database. ONLY call after user confirms.",
+        inputSchema: z.object({
+          name: z.string().describe("Exact name of the entity to delete"),
+        }),
+        execute: async ({ name }) => {
+          const result = deleteEntity(db, name);
+          if ("error" in result) {
+            return { success: false, message: result.error };
+          }
+          return { success: true, message: `Deleted ${name}` };
+        },
+      }),
+
+      update_entity: tool({
+        description:
+          "Update fields on an existing entity. ONLY call after user confirms.",
+        inputSchema: z.object({
+          name: z
+            .string()
+            .describe("Exact name of the entity to update"),
+          category: z.string().optional(),
+          role: z.string().optional(),
+          relevance: z.enum(["High", "Medium", "Low"]).optional(),
+          tags: z.array(z.string()).optional(),
+          website: z.string().optional(),
+          notes: z.string().optional(),
+          tracking: z
+            .enum(["Active", "Watching", "Inactive"])
+            .optional(),
+        }),
+        execute: async ({ name, ...updates }) => {
+          const result = updateEntity(db, name, updates);
+          if ("error" in result) {
+            return { success: false, message: result.error };
+          }
+          return {
+            success: true,
+            message: `Updated ${name}`,
+          };
+        },
+      }),
+
+      add_person: tool({
+        description:
+          "Add a person to an existing entity. ONLY call after user confirms.",
+        inputSchema: z.object({
+          entityName: z
+            .string()
+            .describe("Exact name of the entity"),
+          personName: z
+            .string()
+            .describe("Full name of the person to add"),
+        }),
+        execute: async ({ entityName, personName }) => {
+          const result = addPersonToEntity(db, entityName, personName);
+          if ("error" in result) {
+            return { success: false, message: result.error };
+          }
+          return {
+            success: true,
+            message: `Added ${personName} to ${entityName}`,
+          };
+        },
+      }),
+
+      remove_person: tool({
+        description:
+          "Remove a person from an entity. ONLY call after user confirms.",
+        inputSchema: z.object({
+          entityName: z
+            .string()
+            .describe("Exact name of the entity"),
+          personName: z
+            .string()
+            .describe("Full name of the person to remove"),
+        }),
+        execute: async ({ entityName, personName }) => {
+          const result = removePersonFromEntity(db, entityName, personName);
+          if ("error" in result) {
+            return { success: false, message: result.error };
+          }
+          return {
+            success: true,
+            message: `Removed ${personName} from ${entityName}`,
           };
         },
       }),

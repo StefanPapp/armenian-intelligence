@@ -49,3 +49,150 @@ export function insertEntity(
 
   return { entityId };
 }
+
+export function deleteEntity(
+  db: Database.Database,
+  name: string
+): { success: true } | { error: string } {
+  const entity = db
+    .prepare("SELECT id FROM entities WHERE name = ?")
+    .get(name) as { id: number } | undefined;
+
+  if (!entity) {
+    return { error: `Entity "${name}" not found` };
+  }
+
+  db.transaction(() => {
+    db.prepare("DELETE FROM affiliated_people WHERE entity_id = ?").run(
+      entity.id
+    );
+    db.prepare("DELETE FROM entities WHERE id = ?").run(entity.id);
+  })();
+
+  return { success: true };
+}
+
+export function updateEntity(
+  db: Database.Database,
+  name: string,
+  updates: {
+    category?: string;
+    role?: string;
+    relevance?: string;
+    tags?: string[];
+    website?: string;
+    notes?: string;
+    tracking?: string;
+  }
+): { success: true } | { error: string } {
+  const entity = db
+    .prepare("SELECT id FROM entities WHERE name = ?")
+    .get(name) as { id: number } | undefined;
+
+  if (!entity) {
+    return { error: `Entity "${name}" not found` };
+  }
+
+  const setClauses: string[] = [];
+  const values: any[] = [];
+
+  if (updates.category !== undefined) {
+    setClauses.push("category = ?");
+    values.push(updates.category);
+  }
+  if (updates.role !== undefined) {
+    setClauses.push("role = ?");
+    values.push(updates.role);
+  }
+  if (updates.relevance !== undefined) {
+    setClauses.push("relevance = ?");
+    values.push(updates.relevance);
+  }
+  if (updates.tags !== undefined) {
+    setClauses.push("tags = ?");
+    values.push(JSON.stringify(updates.tags));
+  }
+  if (updates.website !== undefined) {
+    setClauses.push("website = ?");
+    values.push(updates.website);
+  }
+  if (updates.notes !== undefined) {
+    setClauses.push("notes = ?");
+    values.push(updates.notes);
+  }
+  if (updates.tracking !== undefined) {
+    setClauses.push("tracking = ?");
+    values.push(updates.tracking);
+  }
+
+  if (setClauses.length === 0) {
+    return { error: "No fields to update" };
+  }
+
+  setClauses.push("last_verified = ?");
+  values.push(new Date().toISOString().split("T")[0]);
+  values.push(entity.id);
+
+  db.prepare(
+    `UPDATE entities SET ${setClauses.join(", ")} WHERE id = ?`
+  ).run(...values);
+
+  return { success: true };
+}
+
+export function addPersonToEntity(
+  db: Database.Database,
+  entityName: string,
+  personName: string
+): { personId: number } | { error: string } {
+  const entity = db
+    .prepare("SELECT id FROM entities WHERE name = ?")
+    .get(entityName) as { id: number } | undefined;
+
+  if (!entity) {
+    return { error: `Entity "${entityName}" not found` };
+  }
+
+  const existing = db
+    .prepare(
+      "SELECT id FROM affiliated_people WHERE entity_id = ? AND name = ?"
+    )
+    .get(entity.id, personName) as { id: number } | undefined;
+
+  if (existing) {
+    return { error: `"${personName}" is already affiliated with "${entityName}"` };
+  }
+
+  const info = db
+    .prepare("INSERT INTO affiliated_people (entity_id, name) VALUES (?, ?)")
+    .run(entity.id, personName);
+
+  return { personId: Number(info.lastInsertRowid) };
+}
+
+export function removePersonFromEntity(
+  db: Database.Database,
+  entityName: string,
+  personName: string
+): { success: true } | { error: string } {
+  const entity = db
+    .prepare("SELECT id FROM entities WHERE name = ?")
+    .get(entityName) as { id: number } | undefined;
+
+  if (!entity) {
+    return { error: `Entity "${entityName}" not found` };
+  }
+
+  const person = db
+    .prepare(
+      "SELECT id FROM affiliated_people WHERE entity_id = ? AND name = ?"
+    )
+    .get(entity.id, personName) as { id: number } | undefined;
+
+  if (!person) {
+    return { error: `"${personName}" not found in "${entityName}"` };
+  }
+
+  db.prepare("DELETE FROM affiliated_people WHERE id = ?").run(person.id);
+  return { success: true };
+}

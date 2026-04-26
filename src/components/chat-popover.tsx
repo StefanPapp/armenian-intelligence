@@ -28,14 +28,21 @@ export function ChatPopover({ onEntityAdded }: ChatPopoverProps) {
     }
   }, [isOpen]);
 
-  // Detect successful entity additions and trigger map refresh
+  // Detect successful mutations and trigger map refresh
+  const MUTATION_TOOLS = [
+    "tool-add_entity",
+    "tool-delete_entity",
+    "tool-update_entity",
+    "tool-add_person",
+    "tool-remove_person",
+  ];
+
   useEffect(() => {
     let count = 0;
     for (const msg of messages) {
       for (const part of msg.parts) {
-        if (part.type === "tool-add_entity") {
+        if (MUTATION_TOOLS.includes(part.type)) {
           const p = part as any;
-          // Check result in any property the SDK might use
           const result = p.result ?? p.output ?? p.data;
           if (result?.success) {
             count++;
@@ -124,7 +131,8 @@ export function ChatPopover({ onEntityAdded }: ChatPopoverProps) {
                         </span>
                       );
                     }
-                    if (part.type === "tool-add_entity") {
+                    // Render any mutation tool result as a status card
+                    if (MUTATION_TOOLS.includes(part.type)) {
                       const p = part as any;
                       const result = p.result ?? p.output ?? p.data;
                       if (!result) return null;
@@ -140,10 +148,6 @@ export function ChatPopover({ onEntityAdded }: ChatPopoverProps) {
                           {result.success ? "\u2713" : "\u2717"} {result.message}
                         </div>
                       );
-                    }
-                    // Log unknown part types for debugging
-                    if (part.type !== "text" && part.type !== "tool-add_entity") {
-                      console.log("[chat] unknown part type:", part.type, part);
                     }
                     return null;
                   })}
