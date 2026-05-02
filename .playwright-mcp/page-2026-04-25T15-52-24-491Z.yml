@@ -1,0 +1,118 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic:
+      - heading "Armenia Innovation Ecosystem" [level=1]
+      - paragraph: Click any node to view details. Scroll to zoom. Drag to pan.
+    - img [ref=e4]:
+      - generic [ref=e56]:
+        - generic "Armenia Innovation Ecosystem" [ref=e57]:
+          - generic: Armenia
+          - generic: Innovation
+        - generic "Academia" [ref=e59]:
+          - generic: Academia
+        - generic "Accelerators" [ref=e61]:
+          - generic: Accelerators
+        - generic "Government" [ref=e63]:
+          - generic: Government
+        - generic "NGOs" [ref=e65]:
+          - generic: NGOs
+        - generic "Startups" [ref=e67]:
+          - generic: Startups
+        - generic "VCs / Investment" [ref=e69]:
+          - generic: VCs / Investment
+        - generic "AUA" [ref=e71] [cursor=pointer]:
+          - generic: AUA
+        - generic "Polytechnic University" [ref=e73] [cursor=pointer]:
+          - generic: Polytechnic University
+        - generic "YSU CS Department" [ref=e75] [cursor=pointer]:
+          - generic: YSU CS Department
+        - generic "FAST Foundation" [ref=e77] [cursor=pointer]:
+          - generic: FAST Foundation
+        - generic "HIVE" [ref=e79] [cursor=pointer]:
+          - generic: HIVE
+        - generic "EIF Armenia" [ref=e81] [cursor=pointer]:
+          - generic: EIF Armenia
+        - generic "Ministry of HTI" [ref=e83] [cursor=pointer]:
+          - generic: Ministry of HTI
+        - generic "AGBU" [ref=e85] [cursor=pointer]:
+          - generic: AGBU
+        - generic "Birthright Armenia" [ref=e87] [cursor=pointer]:
+          - generic: Birthright Armenia
+        - generic "TUMO" [ref=e89] [cursor=pointer]:
+          - generic: TUMO
+        - generic "Krisp" [ref=e91] [cursor=pointer]:
+          - generic: Krisp
+        - generic "PicsArt" [ref=e93] [cursor=pointer]:
+          - generic: PicsArt
+        - generic "Sololearn" [ref=e95] [cursor=pointer]:
+          - generic: Sololearn
+        - generic "Granatus Ventures" [ref=e97] [cursor=pointer]:
+          - generic: Granatus Ventures
+        - generic "SmartGate VC" [ref=e99] [cursor=pointer]:
+          - generic: SmartGate VC
+        - generic "Aram Hajian" [ref=e101] [cursor=pointer]:
+          - generic: Aram Hajian
+        - generic "Bruce Boghosian" [ref=e103] [cursor=pointer]:
+          - generic: Bruce Boghosian
+        - generic "Gor Hovhannisyan" [ref=e105] [cursor=pointer]:
+          - generic: Gor Hovhannisyan
+        - generic "Hrachya Astsatryan" [ref=e107] [cursor=pointer]:
+          - generic: Hrachya Astsatryan
+        - generic "Vardan Mkrttchian" [ref=e109] [cursor=pointer]:
+          - generic: Vardan Mkrttchian
+        - generic "Armen Orujyan" [ref=e111] [cursor=pointer]:
+          - generic: Armen Orujyan
+        - generic "Lilit Mkrtchyan" [ref=e113] [cursor=pointer]:
+          - generic: Lilit Mkrtchyan
+        - generic "Astghik Hovhannisyan" [ref=e115] [cursor=pointer]:
+          - generic: Astghik Hovhannisyan
+        - generic "Suren Markosyan" [ref=e117] [cursor=pointer]:
+          - generic: Suren Markosyan
+        - generic "Anna Mkrtchyan" [ref=e119] [cursor=pointer]:
+          - generic: Anna Mkrtchyan
+        - generic "Bagrat Yengibaryan" [ref=e121] [cursor=pointer]:
+          - generic: Bagrat Yengibaryan
+        - generic "Mkhitar Hayrapetyan" [ref=e123] [cursor=pointer]:
+          - generic: Mkhitar Hayrapetyan
+        - generic "Robert Khachatryan" [ref=e125] [cursor=pointer]:
+          - generic: Robert Khachatryan
+        - generic "Berge Setrakian" [ref=e127] [cursor=pointer]:
+          - generic: Berge Setrakian
+        - generic "Vasken Yacoubian" [ref=e129] [cursor=pointer]:
+          - generic: Vasken Yacoubian
+        - generic "Anahit Gevorgyan" [ref=e131] [cursor=pointer]:
+          - generic: Anahit Gevorgyan
+        - generic "Sevan Kabakian" [ref=e133] [cursor=pointer]:
+          - generic: Sevan Kabakian
+        - generic "Marie Lou Papazian" [ref=e135] [cursor=pointer]:
+          - generic: Marie Lou Papazian
+        - generic "Sam Simonian" [ref=e137] [cursor=pointer]:
+          - generic: Sam Simonian
+        - generic "Arto Minasyan" [ref=e139] [cursor=pointer]:
+          - generic: Arto Minasyan
+        - generic "Davit Baghdasaryan" [ref=e141] [cursor=pointer]:
+          - generic: Davit Baghdasaryan
+        - generic "Artavazd Simonyan" [ref=e143] [cursor=pointer]:
+          - generic: Artavazd Simonyan
+        - generic "Hovhannes Tamrazian" [ref=e145] [cursor=pointer]:
+          - generic: Hovhannes Tamrazian
+        - generic "Davit Kocharyan" [ref=e147] [cursor=pointer]:
+          - generic: Davit Kocharyan
+        - generic "Yeva Hyusyan" [ref=e149] [cursor=pointer]:
+          - generic: Yeva Hyusyan
+        - generic "Tatev Sargsyan" [ref=e151] [cursor=pointer]:
+          - generic: Tatev Sargsyan
+        - generic "Vazgen Abrahamyan" [ref=e153] [cursor=pointer]:
+          - generic: Vazgen Abrahamyan
+        - generic "Armen Gasparyan" [ref=e155] [cursor=pointer]:
+          - generic: Armen Gasparyan
+    - generic [ref=e157]:
+      - heading "Categories" [level=4] [ref=e158]
+      - generic [ref=e159]:
+        - generic [ref=e160]: Startups
+        - generic [ref=e162]: VCs / Investment
+        - generic [ref=e164]: Accelerators
+        - generic [ref=e166]: Government
+        - generic [ref=e168]: Academia
+        - generic [ref=e170]: NGOs
+  - alert [ref=e172]

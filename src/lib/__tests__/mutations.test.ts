@@ -1,17 +1,17 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { createDb } from "@/lib/db";
+import { createTestDb } from "@/lib/db-test";
 import { insertEntity } from "@/lib/mutations";
-import type Database from "better-sqlite3";
+import type { SqlClient } from "@/lib/db";
 
 describe("insertEntity", () => {
-  let db: Database.Database;
+  let db: SqlClient;
 
-  beforeEach(() => {
-    db = createDb(":memory:");
+  beforeEach(async () => {
+    db = await createTestDb();
   });
 
-  it("inserts entity with affiliated people and returns entityId", () => {
-    const result = insertEntity(db, {
+  it("inserts entity with affiliated people and returns entityId", async () => {
+    const result = await insertEntity(db, {
       name: "TestCorp",
       category: "Startups",
       role: "Test company",
@@ -25,49 +25,64 @@ describe("insertEntity", () => {
     expect(result).toHaveProperty("entityId");
     const { entityId } = result as { entityId: number };
 
-    const entity = db
-      .prepare("SELECT * FROM entities WHERE id = ?")
-      .get(entityId) as any;
+    const entityRows = await db.query<{
+      name: string;
+      category: string;
+      role: string | null;
+      relevance: string | null;
+      tags: string | null;
+      tracking: string | null;
+      last_verified: string | null;
+      website: string | null;
+    }>("SELECT * FROM entities WHERE id = $1", [entityId]);
+    const entity = entityRows[0];
     expect(entity.name).toBe("TestCorp");
     expect(entity.category).toBe("Startups");
     expect(entity.role).toBe("Test company");
     expect(entity.relevance).toBe("High");
-    expect(JSON.parse(entity.tags)).toEqual(["AI/ML", "B2B"]);
+    expect(JSON.parse(entity.tags!)).toEqual(["AI/ML", "B2B"]);
     expect(entity.tracking).toBe("Active");
     expect(entity.last_verified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(entity.website).toBe("https://testcorp.am");
 
-    const people = db
-      .prepare("SELECT name FROM affiliated_people WHERE entity_id = ? ORDER BY name")
-      .all(entityId) as any[];
+    const people = await db.query<{ name: string }>(
+      "SELECT name FROM affiliated_people WHERE entity_id = $1 ORDER BY name",
+      [entityId]
+    );
     expect(people).toHaveLength(2);
     expect(people[0].name).toBe("Jane Smith");
     expect(people[1].name).toBe("John Doe");
   });
 
-  it("returns error on duplicate name", () => {
-    insertEntity(db, { name: "DupCorp", category: "Startups" });
-    const result = insertEntity(db, { name: "DupCorp", category: "NGOs" });
+  it("returns error on duplicate name", async () => {
+    await insertEntity(db, { name: "DupCorp", category: "Startups" });
+    const result = await insertEntity(db, {
+      name: "DupCorp",
+      category: "NGOs",
+    });
     expect(result).toHaveProperty("error");
     expect((result as { error: string }).error).toContain("already exists");
   });
 
-  it("defaults relevance to Medium, tags to empty, no people", () => {
-    const result = insertEntity(db, {
+  it("defaults relevance to Medium, tags to empty, no people", async () => {
+    const result = await insertEntity(db, {
       name: "MinimalCorp",
       category: "NGOs",
     });
     const { entityId } = result as { entityId: number };
 
-    const entity = db
-      .prepare("SELECT * FROM entities WHERE id = ?")
-      .get(entityId) as any;
+    const entityRows = await db.query<{ relevance: string; tags: string }>(
+      "SELECT * FROM entities WHERE id = $1",
+      [entityId]
+    );
+    const entity = entityRows[0];
     expect(entity.relevance).toBe("Medium");
     expect(JSON.parse(entity.tags)).toEqual([]);
 
-    const people = db
-      .prepare("SELECT * FROM affiliated_people WHERE entity_id = ?")
-      .all(entityId) as any[];
+    const people = await db.query(
+      "SELECT * FROM affiliated_people WHERE entity_id = $1",
+      [entityId]
+    );
     expect(people).toHaveLength(0);
   });
 });

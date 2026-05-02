@@ -1,5 +1,5 @@
-import type Database from "better-sqlite3";
-import type { EntityRow, EntityDetail, TreeNode } from "./types";
+import type { SqlClient } from "./db";
+import type { EntityDetail, TreeNode } from "./types";
 
 interface JoinedRow {
   id: number;
@@ -9,16 +9,14 @@ interface JoinedRow {
   person_name: string | null;
 }
 
-export function getEntityTree(db: Database.Database): TreeNode {
-  const rows = db
-    .prepare(
-      `SELECT e.id, e.name, e.category,
-              ap.id AS person_id, ap.name AS person_name
-       FROM entities e
-       LEFT JOIN affiliated_people ap ON ap.entity_id = e.id
-       ORDER BY e.category, e.name, ap.name`
-    )
-    .all() as JoinedRow[];
+export async function getEntityTree(db: SqlClient): Promise<TreeNode> {
+  const rows = await db.query<JoinedRow>(
+    `SELECT e.id, e.name, e.category,
+            ap.id AS person_id, ap.name AS person_name
+     FROM entities e
+     LEFT JOIN affiliated_people ap ON ap.entity_id = e.id
+     ORDER BY e.category, e.name, ap.name`
+  );
 
   const categoryMap = new Map<
     string,
@@ -72,27 +70,43 @@ export function getEntityTree(db: Database.Database): TreeNode {
   };
 }
 
-export function getEntityById(
-  db: Database.Database,
-  id: number
-): EntityDetail | null {
-  const row = db
-    .prepare("SELECT * FROM entities WHERE id = ?")
-    .get(id) as EntityRow | undefined;
+interface EntityRowDb {
+  id: number;
+  name: string;
+  category: string;
+  role: string | null;
+  relevance: string | null;
+  tags: string | null;
+  tracking: string | null;
+  website: string | null;
+  notes: string | null;
+  last_verified: string | null;
+}
 
+interface PersonRowDb {
+  id: number;
+  name: string;
+  title: string | null;
+  bio: string | null;
+  linkedin_url: string | null;
+  lookup_updated_at: string | Date | null;
+}
+
+export async function getEntityById(
+  db: SqlClient,
+  id: number
+): Promise<EntityDetail | null> {
+  const rows = await db.query<EntityRowDb>(
+    "SELECT * FROM entities WHERE id = $1",
+    [id]
+  );
+  const row = rows[0];
   if (!row) return null;
 
-  const people = db
-    .prepare(
-      "SELECT id, name, title, bio, linkedin_url FROM affiliated_people WHERE entity_id = ?"
-    )
-    .all(id) as {
-    id: number;
-    name: string;
-    title: string | null;
-    bio: string | null;
-    linkedin_url: string | null;
-  }[];
+  const people = await db.query<PersonRowDb>(
+    "SELECT id, name, title, bio, linkedin_url, lookup_updated_at FROM affiliated_people WHERE entity_id = $1",
+    [id]
+  );
 
   return {
     id: row.id,
@@ -111,6 +125,10 @@ export function getEntityById(
       title: p.title,
       bio: p.bio,
       linkedinUrl: p.linkedin_url,
+      lookupUpdatedAt:
+        p.lookup_updated_at instanceof Date
+          ? p.lookup_updated_at.toISOString()
+          : p.lookup_updated_at,
     })),
   };
 }

@@ -17,26 +17,23 @@ export async function POST(
     return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
   }
 
-  const db = getDb();
-  seedDatabase(db);
+  const db = await getDb();
+  await seedDatabase(db);
 
-  // Get person + their entity for context
-  const person = db
-    .prepare(
-      `SELECT ap.id, ap.name, ap.entity_id, e.name AS entity_name, e.category
-       FROM affiliated_people ap
-       JOIN entities e ON e.id = ap.entity_id
-       WHERE ap.id = ?`
-    )
-    .get(numId) as
-    | {
-        id: number;
-        name: string;
-        entity_id: number;
-        entity_name: string;
-        category: string;
-      }
-    | undefined;
+  const personRows = await db.query<{
+    id: number;
+    name: string;
+    entity_id: number;
+    entity_name: string;
+    category: string;
+  }>(
+    `SELECT ap.id, ap.name, ap.entity_id, e.name AS entity_name, e.category
+     FROM affiliated_people ap
+     JOIN entities e ON e.id = ap.entity_id
+     WHERE ap.id = $1`,
+    [numId]
+  );
+  const person = personRows[0];
 
   if (!person) {
     return NextResponse.json({ error: "Person not found" }, { status: 404 });
@@ -100,12 +97,14 @@ ${searchContext}
 Extract their professional title, a brief bio (2-3 sentences), and LinkedIn URL if available. Return null for any field you can't confidently determine.`,
   });
 
-  // Update the database
-  db.prepare(
+  const lookupUpdatedAt = new Date().toISOString();
+
+  await db.query(
     `UPDATE affiliated_people
-     SET title = ?, bio = ?, linkedin_url = ?
-     WHERE id = ?`
-  ).run(object.title, object.bio, object.linkedinUrl, numId);
+     SET title = $1, bio = $2, linkedin_url = $3, lookup_updated_at = $4
+     WHERE id = $5`,
+    [object.title, object.bio, object.linkedinUrl, lookupUpdatedAt, numId]
+  );
 
   return NextResponse.json({
     id: numId,
@@ -113,5 +112,6 @@ Extract their professional title, a brief bio (2-3 sentences), and LinkedIn URL 
     title: object.title,
     bio: object.bio,
     linkedinUrl: object.linkedinUrl,
+    lookupUpdatedAt,
   });
 }

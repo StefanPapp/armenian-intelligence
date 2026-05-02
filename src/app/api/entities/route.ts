@@ -4,8 +4,8 @@ import { seedDatabase } from "@/lib/seed";
 import { getEntityTree } from "@/lib/queries";
 
 export async function GET() {
-  const db = getDb();
-  seedDatabase(db);
-  const tree = getEntityTree(db);
+  const db = await getDb();
+  await seedDatabase(db);
+  const tree = await getEntityTree(db);
   return NextResponse.json(tree);
 }

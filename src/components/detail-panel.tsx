@@ -21,6 +21,23 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
+function formatRelative(iso: string): string {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return iso;
+  const diffSec = Math.round((Date.now() - then) / 1000);
+  if (diffSec < 60) return "just now";
+  const diffMin = Math.round(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} minute${diffMin === 1 ? "" : "s"} ago`;
+  const diffHr = Math.round(diffMin / 60);
+  if (diffHr < 24) return `${diffHr} hour${diffHr === 1 ? "" : "s"} ago`;
+  const diffDay = Math.round(diffHr / 24);
+  if (diffDay < 30) return `${diffDay} day${diffDay === 1 ? "" : "s"} ago`;
+  const diffMo = Math.round(diffDay / 30);
+  if (diffMo < 12) return `${diffMo} month${diffMo === 1 ? "" : "s"} ago`;
+  const diffYr = Math.round(diffMo / 12);
+  return `${diffYr} year${diffYr === 1 ? "" : "s"} ago`;
+}
+
 interface DetailPanelProps {
   entity: EntityDetail | null;
   personName: string | null;
@@ -225,6 +242,7 @@ function PersonCard({
         title: data.title,
         bio: data.bio,
         linkedinUrl: data.linkedinUrl,
+        lookupUpdatedAt: data.lookupUpdatedAt,
       });
       setLookupState("done");
     } catch {
@@ -233,6 +251,7 @@ function PersonCard({
   };
 
   const hasDetails = localPerson.title || localPerson.bio || localPerson.linkedinUrl;
+  const buttonLabel = hasDetails ? "Update" : "Lookup";
 
   return (
     <li className="p-3 rounded-lg bg-[#1e2235]">
@@ -251,15 +270,13 @@ function PersonCard({
             </div>
           )}
         </div>
-        {!hasDetails && (
-          <button
-            onClick={handleLookup}
-            disabled={lookupState === "loading"}
-            className="shrink-0 px-2 py-1 text-[10px] rounded bg-[#252838] text-[#3b82f6] hover:bg-[#3b82f6] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
-          >
-            {lookupState === "loading" ? "..." : "Lookup"}
-          </button>
-        )}
+        <button
+          onClick={handleLookup}
+          disabled={lookupState === "loading"}
+          className="shrink-0 px-2 py-1 text-[10px] rounded bg-[#252838] text-[#3b82f6] hover:bg-[#3b82f6] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
+        >
+          {lookupState === "loading" ? "..." : buttonLabel}
+        </button>
       </div>
 
       {localPerson.bio && (
@@ -285,6 +302,15 @@ function PersonCard({
           </svg>
           LinkedIn
         </a>
+      )}
+
+      {localPerson.lookupUpdatedAt && (
+        <p
+          className="mt-2 text-[10px] text-[#666]"
+          title={localPerson.lookupUpdatedAt}
+        >
+          Updated {formatRelative(localPerson.lookupUpdatedAt)}
+        </p>
       )}
 
       {lookupState === "error" && (
@@ -321,6 +347,7 @@ function PersonDetailView({
         title: data.title,
         bio: data.bio,
         linkedinUrl: data.linkedinUrl,
+        lookupUpdatedAt: data.lookupUpdatedAt,
       });
       setLookupState("done");
     } catch {
@@ -329,6 +356,9 @@ function PersonDetailView({
   };
 
   const hasDetails = localPerson.title || localPerson.bio || localPerson.linkedinUrl;
+  const buttonLabel = hasDetails
+    ? "Update from the web"
+    : "Lookup on the web";
 
   return (
     <div className="space-y-4">
@@ -369,24 +399,28 @@ function PersonDetailView({
         </div>
       )}
 
-      {!hasDetails && (
-        <div className="pt-2">
-          <button
-            onClick={handleLookup}
-            disabled={lookupState === "loading"}
-            className="w-full px-4 py-2 text-sm rounded-lg bg-[#252838] text-[#3b82f6] hover:bg-[#3b82f6] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
+      <div className="pt-2">
+        <button
+          onClick={handleLookup}
+          disabled={lookupState === "loading"}
+          className="w-full px-4 py-2 text-sm rounded-lg bg-[#252838] text-[#3b82f6] hover:bg-[#3b82f6] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
+        >
+          {lookupState === "loading" ? "Searching the web..." : buttonLabel}
+        </button>
+        {localPerson.lookupUpdatedAt && (
+          <p
+            className="mt-2 text-xs text-[#666] text-center"
+            title={localPerson.lookupUpdatedAt}
           >
-            {lookupState === "loading"
-              ? "Searching the web..."
-              : "Lookup on the web"}
-          </button>
-          {lookupState === "error" && (
-            <p className="mt-2 text-xs text-[#ef4444] text-center">
-              Lookup failed. Check FIRECRAWL_API_KEY and ANTHROPIC_API_KEY.
-            </p>
-          )}
-        </div>
-      )}
+            Updated {formatRelative(localPerson.lookupUpdatedAt)}
+          </p>
+        )}
+        {lookupState === "error" && (
+          <p className="mt-2 text-xs text-[#ef4444] text-center">
+            Lookup failed. Check FIRECRAWL_API_KEY and ANTHROPIC_API_KEY.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

@@ -14,9 +14,9 @@ export async function GET(
     return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
   }
 
-  const db = getDb();
-  seedDatabase(db);
-  const entity = getEntityById(db, numId);
+  const db = await getDb();
+  await seedDatabase(db);
+  const entity = await getEntityById(db, numId);
 
   if (!entity) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

@@ -18,6 +18,7 @@ export interface PersonRow {
   title: string | null;
   bio: string | null;
   linkedin_url: string | null;
+  lookup_updated_at: string | null;
 }
 
 export interface EntityDetail {
@@ -37,6 +38,7 @@ export interface EntityDetail {
     title: string | null;
     bio: string | null;
     linkedinUrl: string | null;
+    lookupUpdatedAt: string | null;
   }[];
 }
 

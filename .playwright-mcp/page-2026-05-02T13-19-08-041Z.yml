@@ -1,0 +1,22 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic:
+        - heading "Armenia Innovation Ecosystem" [level=1]
+        - paragraph: Click any node to view details. Scroll to zoom. Drag to pan.
+      - img [ref=e4]
+      - button "Help / FAQ" [ref=e5]:
+        - img [ref=e6]
+      - generic [ref=e9]:
+        - heading "Categories" [level=4] [ref=e10]
+        - generic [ref=e11]:
+          - generic [ref=e12]: Startups
+          - generic [ref=e14]: VCs / Investment
+          - generic [ref=e16]: Accelerators
+          - generic [ref=e18]: Government
+          - generic [ref=e20]: Academia
+          - generic [ref=e22]: NGOs
+    - button "Open Ecosystem Assistant" [ref=e24]:
+      - img [ref=e25]
+  - button "Open Next.js Dev Tools" [ref=e32] [cursor=pointer]:
+    - img [ref=e33]

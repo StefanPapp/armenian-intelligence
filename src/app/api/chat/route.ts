@@ -52,8 +52,8 @@ Keep responses concise. State what you did, not what you're about to do.`;
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
-  const db = getDb();
-  seedDatabase(db);
+  const db = await getDb();
+  await seedDatabase(db);
 
   const result = streamText({
     model: anthropic("claude-sonnet-4-20250514"),
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
             .describe("Names of key people"),
         }),
         execute: async (data) => {
-          const result = insertEntity(db, {
+          const result = await insertEntity(db, {
             name: data.name,
             category: data.category,
             role: data.role,
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
           name: z.string().describe("Exact name of the entity to delete"),
         }),
         execute: async ({ name }) => {
-          const result = deleteEntity(db, name);
+          const result = await deleteEntity(db, name);
           if ("error" in result) {
             return { success: false, message: result.error };
           }
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
             .optional(),
         }),
         execute: async ({ name, ...updates }) => {
-          const result = updateEntity(db, name, updates);
+          const result = await updateEntity(db, name, updates);
           if ("error" in result) {
             return { success: false, message: result.error };
           }
@@ -158,7 +158,7 @@ export async function POST(req: Request) {
             .describe("Full name of the person to add"),
         }),
         execute: async ({ entityName, personName }) => {
-          const result = addPersonToEntity(db, entityName, personName);
+          const result = await addPersonToEntity(db, entityName, personName);
           if ("error" in result) {
             return { success: false, message: result.error };
           }
@@ -181,7 +181,7 @@ export async function POST(req: Request) {
             .describe("Full name of the person to remove"),
         }),
         execute: async ({ entityName, personName }) => {
-          const result = removePersonFromEntity(db, entityName, personName);
+          const result = await removePersonFromEntity(db, entityName, personName);
           if ("error" in result) {
             return { success: false, message: result.error };
           }
@@ -200,7 +200,7 @@ export async function POST(req: Request) {
           newName: z.string().describe("Corrected/new name"),
         }),
         execute: async ({ oldName, newName }) => {
-          const result = renameEntity(db, oldName, newName);
+          const result = await renameEntity(db, oldName, newName);
           if ("error" in result) {
             return { success: false, message: result.error };
           }
@@ -220,7 +220,7 @@ export async function POST(req: Request) {
           newName: z.string().describe("Corrected/new name"),
         }),
         execute: async ({ entityName, oldName, newName }) => {
-          const result = renamePerson(db, entityName, oldName, newName);
+          const result = await renamePerson(db, entityName, oldName, newName);
           if ("error" in result) {
             return { success: false, message: result.error };
           }
@@ -236,7 +236,7 @@ export async function POST(req: Request) {
           "Undo the last mutation action. Call when the user says 'undo'.",
         inputSchema: z.object({}),
         execute: async () => {
-          const result = undoLastAction(db);
+          const result = await undoLastAction(db);
           if ("error" in result) {
             return { success: false, message: result.error };
           }

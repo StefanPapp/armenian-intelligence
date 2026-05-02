@@ -1,0 +1,123 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic:
+        - heading "Armenia Innovation Ecosystem" [level=1]
+        - paragraph: Click any node to view details. Scroll to zoom. Drag to pan.
+      - img [ref=e4]:
+        - generic [ref=e83]:
+          - generic "Armenia Innovation Ecosystem" [ref=e84]:
+            - generic: Armenia
+            - generic: Innovation
+          - generic "Academia (click to collapse)" [ref=e86] [cursor=pointer]:
+            - generic: Academia
+          - generic "Accelerators (click to collapse)" [ref=e88] [cursor=pointer]:
+            - generic: Accelerators
+          - generic "Government (click to collapse)" [ref=e90] [cursor=pointer]:
+            - generic: Government
+          - generic "NGOs (click to collapse)" [ref=e92] [cursor=pointer]:
+            - generic: NGOs
+          - generic "Startups (click to collapse)" [ref=e94] [cursor=pointer]:
+            - generic: Startups
+          - generic "VCs / Investment (click to collapse)" [ref=e96] [cursor=pointer]:
+            - generic: VCs / Investment
+          - generic "AUA" [ref=e98] [cursor=pointer]:
+            - generic: AUA
+          - generic "Polytechnic University" [ref=e100] [cursor=pointer]:
+            - generic: Polytechnic University
+          - generic "YSU CS Department" [ref=e102] [cursor=pointer]:
+            - generic: YSU CS Department
+          - generic "FAST Foundation" [ref=e104] [cursor=pointer]:
+            - generic: FAST Foundation
+          - generic "HIVE" [ref=e106] [cursor=pointer]:
+            - generic: HIVE
+          - generic "EIF Armenia" [ref=e108] [cursor=pointer]:
+            - generic: EIF Armenia
+          - generic "Ministry of HTI" [ref=e110] [cursor=pointer]:
+            - generic: Ministry of HTI
+          - generic "AGBU" [ref=e112] [cursor=pointer]:
+            - generic: AGBU
+          - generic "Birthright Armenia" [ref=e114] [cursor=pointer]:
+            - generic: Birthright Armenia
+          - generic "TUMO" [ref=e116] [cursor=pointer]:
+            - generic: TUMO
+          - generic "Krisp" [ref=e118] [cursor=pointer]:
+            - generic: Krisp
+          - generic "PicsArt" [ref=e120] [cursor=pointer]:
+            - generic: PicsArt
+          - generic "Sololearn" [ref=e122] [cursor=pointer]:
+            - generic: Sololearn
+          - generic "Granatus Ventures" [ref=e124] [cursor=pointer]:
+            - generic: Granatus Ventures
+          - generic "SmartGate VC" [ref=e126] [cursor=pointer]:
+            - generic: SmartGate VC
+          - generic "Aram Hajian" [ref=e128] [cursor=pointer]:
+            - generic: Aram Hajian
+          - generic "Bruce Boghosian" [ref=e130] [cursor=pointer]:
+            - generic: Bruce Boghosian
+          - generic "Gor Hovhannisyan" [ref=e132] [cursor=pointer]:
+            - generic: Gor Hovhannisyan
+          - generic "Hrachya Astsatryan" [ref=e134] [cursor=pointer]:
+            - generic: Hrachya Astsatryan
+          - generic "Vardan Mkrttchian" [ref=e136] [cursor=pointer]:
+            - generic: Vardan Mkrttchian
+          - generic "Armen Orujyan" [ref=e138] [cursor=pointer]:
+            - generic: Armen Orujyan
+          - generic "Lilit Mkrtchyan" [ref=e140] [cursor=pointer]:
+            - generic: Lilit Mkrtchyan
+          - generic "Astghik Hovhannisyan" [ref=e142] [cursor=pointer]:
+            - generic: Astghik Hovhannisyan
+          - generic "Suren Markosyan" [ref=e144] [cursor=pointer]:
+            - generic: Suren Markosyan
+          - generic "Anna Mkrtchyan" [ref=e146] [cursor=pointer]:
+            - generic: Anna Mkrtchyan
+          - generic "Bagrat Yengibaryan" [ref=e148] [cursor=pointer]:
+            - generic: Bagrat Yengibaryan
+          - generic "Mkhitar Hayrapetyan" [ref=e150] [cursor=pointer]:
+            - generic: Mkhitar Hayrapetyan
+          - generic "Robert Khachatryan" [ref=e152] [cursor=pointer]:
+            - generic: Robert Khachatryan
+          - generic "Berge Setrakian" [ref=e154] [cursor=pointer]:
+            - generic: Berge Setrakian
+          - generic "Vasken Yacoubian" [ref=e156] [cursor=pointer]:
+            - generic: Vasken Yacoubian
+          - generic "Anahit Gevorgyan" [ref=e158] [cursor=pointer]:
+            - generic: Anahit Gevorgyan
+          - generic "Sevan Kabakian" [ref=e160] [cursor=pointer]:
+            - generic: Sevan Kabakian
+          - generic "Marie Lou Papazian" [ref=e162] [cursor=pointer]:
+            - generic: Marie Lou Papazian
+          - generic "Sam Simonian" [ref=e164] [cursor=pointer]:
+            - generic: Sam Simonian
+          - generic "Arto Minasyan" [ref=e166] [cursor=pointer]:
+            - generic: Arto Minasyan
+          - generic "Davit Baghdasaryan" [ref=e168] [cursor=pointer]:
+            - generic: Davit Baghdasaryan
+          - generic "Artavazd Simonyan" [ref=e170] [cursor=pointer]:
+            - generic: Artavazd Simonyan
+          - generic "Hovhannes Tamrazian" [ref=e172] [cursor=pointer]:
+            - generic: Hovhannes Tamrazian
+          - generic "Davit Kocharyan" [ref=e174] [cursor=pointer]:
+            - generic: Davit Kocharyan
+          - generic "Yeva Hyusyan" [ref=e176] [cursor=pointer]:
+            - generic: Yeva Hyusyan
+          - generic "Tatev Sargsyan" [ref=e178] [cursor=pointer]:
+            - generic: Tatev Sargsyan
+          - generic "Vazgen Abrahamyan" [ref=e180] [cursor=pointer]:
+            - generic: Vazgen Abrahamyan
+          - generic "Armen Gasparyan" [ref=e182] [cursor=pointer]:
+            - generic: Armen Gasparyan
+      - generic [ref=e5]:
+        - heading "Categories" [level=4] [ref=e6]
+        - generic [ref=e7]:
+          - generic [ref=e8]: Startups
+          - generic [ref=e10]: VCs / Investment
+          - generic [ref=e12]: Accelerators
+          - generic [ref=e14]: Government
+          - generic [ref=e16]: Academia
+          - generic [ref=e18]: NGOs
+    - button "Open Ecosystem Assistant" [active] [ref=e20]:
+      - img [ref=e21]
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]
+  - alert [ref=e184]

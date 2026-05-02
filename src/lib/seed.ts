@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { SqlClient } from "./db";
 
 interface SeedEntity {
   name: string;
@@ -211,39 +211,36 @@ const SEED_DATA: SeedEntity[] = [
   },
 ];
 
-export function seedDatabase(db: Database.Database): void {
-  const count = db.prepare("SELECT COUNT(*) as count FROM entities").get() as {
-    count: number;
-  };
-  if (count.count > 0) return;
-
-  const insertEntity = db.prepare(`
-    INSERT INTO entities (name, category, role, relevance, tags, tracking, website, notes, last_verified)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-
-  const insertPerson = db.prepare(
-    "INSERT INTO affiliated_people (entity_id, name) VALUES (?, ?)"
+export async function seedDatabase(db: SqlClient): Promise<void> {
+  const counts = await db.query<{ count: string | number }>(
+    "SELECT COUNT(*) as count FROM entities"
   );
+  if (Number(counts[0].count) > 0) return;
 
-  const seed = db.transaction(() => {
+  await db.transaction(async (tx) => {
     for (const entity of SEED_DATA) {
-      const info = insertEntity.run(
-        entity.name,
-        entity.category,
-        entity.role,
-        entity.relevance,
-        JSON.stringify(entity.tags),
-        entity.tracking,
-        entity.website,
-        entity.notes,
-        entity.lastVerified
+      const inserted = await tx.query<{ id: number }>(
+        `INSERT INTO entities (name, category, role, relevance, tags, tracking, website, notes, last_verified)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+        [
+          entity.name,
+          entity.category,
+          entity.role,
+          entity.relevance,
+          JSON.stringify(entity.tags),
+          entity.tracking,
+          entity.website,
+          entity.notes,
+          entity.lastVerified,
+        ]
       );
+      const entityId = inserted[0].id;
       for (const person of entity.people) {
-        insertPerson.run(info.lastInsertRowid, person);
+        await tx.query(
+          "INSERT INTO affiliated_people (entity_id, name) VALUES ($1, $2)",
+          [entityId, person]
+        );
       }
     }
   });
-
-  seed();
 }
